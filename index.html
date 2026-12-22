@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light only" />
   <title>이지순 · 한국피지컬AI드론교육협회 사무국장</title>
   <meta name="description" content="한국피지컬AI드론교육협회 사무국장 이지순의 디지털 명함 — 배움 · 나눔 · 성장 · 자립. 전화 걸기, 연락처 저장, 명함 이미지 저장." />
-  <meta name="theme-color" content="#000000" />
-  <link rel="icon" href="logo.jpg" type="image/jpeg" />
+  <meta name="theme-color" content="#f6eedb" />
+  <link rel="icon" href="logo.png?v=2" type="image/png" />
   <!-- ▼ GitHub Pages 배포 주소 (카카오톡 미리보기는 절대 주소만 읽습니다) -->
   <link rel="canonical" href="https://leejysoon-glitch.github.io/" />
   <meta property="og:type" content="website" />
@@ -41,7 +42,10 @@
       --navy: #19487a;
       --gold: #b87b28;
       --line: rgba(184, 123, 40, 0.28);
+      color-scheme: light only; /* 삼성 인터넷·크롬 다크 모드의 강제 반전 방지 */
     }
+
+    html, body { color-scheme: light only; }
 
     html { overflow-x: hidden; }
 
@@ -49,7 +53,7 @@
 
     body {
       font-family: "Jua", "Gaegu", "Pretendard", "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
-      background: #000000;
+      background: #f6eedb; /* 따뜻한 동화책 크림색: 다크 모드에서도 화사한 여백 */
       color: var(--ink);
       min-height: 100dvh;
       display: flex;
@@ -285,9 +289,10 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      mix-blend-mode: multiply;
     }
 
+    /* 투명 배경 PNG(logo.png)라 mix-blend-mode 없이도 책 표지 위에 자연스럽게 얹힘.
+       다크 모드 강제 반전에서도 흰 사각형이 절대 생기지 않는다. */
     .logo-img {
       width: 80%;
       max-width: 224px;
@@ -538,11 +543,13 @@
     .partner-footer {
       margin-top: 18px;
       font-size: 10.5px;
-      color: #8a7868;
+      color: #4a3d2f;
+      text-shadow: 0 1px 2px rgba(255, 250, 238, 0.92);
       letter-spacing: 0.02em;
     }
 
-    /* 접근성: 움직임 줄이기 설정 시 모든 애니메이션·기울기·별빛을 정적으로 끔 */
+    /* 접근성: 움직임 줄이기 설정 시 책 펼침·둥실·기울기·별빛은 잔잔하게 끄되,
+       동화책 배경(book-bg-live.webp)의 곰돌이·파랑새·데이지 움직임은 그대로 살려 둔다 */
     @media (prefers-reduced-motion: reduce) {
       .book-stage,
       .book-stage::after,
@@ -556,8 +563,7 @@
       .partner-footer {
         animation: none;
       }
-      .book-stage { opacity: 1; transform: none; background: url('book-bg.png') center / 100% 100% no-repeat; }
-      .book-live { display: none; }
+      .book-stage { opacity: 1; transform: none; }
       .book-stage::after { opacity: 0; }
       .book-float { transform: none; }
       .book-tilt { transition: none; transform: none !important; }
@@ -582,7 +588,7 @@
     <div class="book-tilt">
       <div class="book-float">
         <div class="book-stage">
-          <img class="book-live" src="book-bg-live.webp" alt="" aria-hidden="true" draggable="false" />
+          <img class="book-live" src="book-bg-live.webp?v=2" alt="" aria-hidden="true" draggable="false" />
           <div class="sparkles" aria-hidden="true">
             <span class="spark p1"></span>
             <span class="spark p2"></span>
@@ -595,7 +601,7 @@
           </div>
           <main class="cover-content">
       <section class="hero">
-        <img class="logo-img" src="logo.jpg" alt="KPDE 한국피지컬AI드론교육협회 로고" />
+        <img class="logo-img" src="logo.png?v=2" alt="KPDE 한국피지컬AI드론교육협회 로고" />
         <div class="slogan"><span class="s1">배움</span><span class="sdot">·</span><span class="s2">나눔</span><span class="sdot">·</span><span class="s3">성장</span><span class="sdot">·</span><span class="s4">자립</span></div>
       </section>
 
