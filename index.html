@@ -57,6 +57,7 @@
       color: var(--ink);
       min-height: 100dvh;
       display: flex;
+      flex-direction: column;
       justify-content: center;
       align-items: center;
       padding: 0 0 env(safe-area-inset-bottom);
@@ -156,7 +157,8 @@
     .big-contacts,
     .actions,
     .qr-area,
-    .partner-footer {
+    .partner-footer,
+    .share-wrap {
       animation: riseIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) backwards;
     }
     .hero { animation-delay: 0.10s; }
@@ -165,6 +167,7 @@
     .actions { animation-delay: 0.34s; }
     .qr-area { animation-delay: 0.42s; }
     .partner-footer { animation-delay: 0.50s; }
+    .share-wrap { animation-delay: 0.58s; }
 
     @keyframes riseIn {
       0%   { opacity: 0; transform: translateY(10px); }
@@ -603,6 +606,73 @@
     }
     .hit-qr:active img { transform: scale(0.97); }
 
+    /* ▼▼ 카카오톡 공유 버튼 + fallback 토스트
+       노란 알약·말풍선·글씨를 투명 PNG(kakao-share-btn.png)에 구워 삼성 인터넷 강제 다크 모드에서도 색이 변하지 않는다.
+       클릭은 투명 <button>이 맡는다. */
+    .share-wrap {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: center;
+      padding: 14px 16px 0;
+    }
+
+    .kakao-share-btn {
+      display: block;
+      width: min(336px, 100%);
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: transparent;
+      font-size: 0;
+      line-height: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      filter: drop-shadow(0 6px 14px rgba(254, 229, 0, 0.22));
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+
+    .kakao-share-btn img {
+      display: block;
+      width: 100%;
+      height: auto;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .kakao-share-btn:hover { transform: translateY(-1px) scale(1.02); filter: brightness(1.03) drop-shadow(0 8px 18px rgba(254, 229, 0, 0.28)); }
+    }
+
+    .kakao-share-btn:active { transform: scale(0.96); filter: brightness(0.97); transition-duration: 0.08s; }
+    .kakao-share-btn:focus-visible { outline: 3px solid #2b7cd3; outline-offset: 3px; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(26px + env(safe-area-inset-bottom));
+      z-index: 150;
+      max-width: min(352px, calc(100vw - 32px));
+      padding: 11px 18px;
+      border-radius: 18px;
+      background: #26211c;
+      border: 1.5px solid #f0b84c;
+      color: #ffffff;
+      font-size: 14px;
+      line-height: 1.4;
+      text-align: center;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      word-break: keep-all;
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(-50%, 10px);
+      transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
+      pointer-events: none;
+    }
+    .toast.is-show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+
     /* 접근성: 움직임 줄이기 설정 시 책 펼침·둥실·기울기·별빛은 잔잔하게 끄되,
        동화책 배경(book-bg-live.webp)의 곰돌이·파랑새·데이지 움직임은 그대로 살려 둔다 */
     @media (prefers-reduced-motion: reduce) {
@@ -615,7 +685,8 @@
       .big-contacts,
       .actions,
       .qr-area,
-      .partner-footer {
+      .partner-footer,
+      .share-wrap {
         animation: none;
       }
       .book-stage { opacity: 1; transform: none; }
@@ -627,11 +698,15 @@
       .action-link,
       .qr-area img,
       .qr-modal,
-      .qr-modal-card { transition: none; }
+      .qr-modal-card,
+      .kakao-share-btn,
+      .toast { transition: none; }
       .action-link:hover,
       .action-link:active,
       .qr-area img:hover,
-      .qr-area img:active {
+      .qr-area img:active,
+      .kakao-share-btn:hover,
+      .kakao-share-btn:active {
         transform: none;
         filter: none;
       }
@@ -668,13 +743,23 @@
     </div>
   </div>
 
+  <!-- ▼ 카카오톡 공유 버튼: 노란 알약·말풍선·글씨를 구운 투명 PNG + 투명 <button> (다크 모드 강제 반전 방어) -->
+  <div class="share-wrap">
+    <button class="kakao-share-btn" id="kakao-share-btn" type="button" aria-label="카카오톡으로 명함 보내기">
+      <img src="kakao-share-btn.png?v=1" alt="카카오톡으로 명함 보내기" draggable="false" />
+    </button>
+  </div>
+
   <div class="qr-modal" id="qr-modal" role="dialog" aria-modal="true" aria-label="QR 코드 크게 보기" aria-hidden="true">
     <div class="qr-modal-card">
       <img src="qr-modal-card.png?v=1" alt="QR 코드 크게 보기 — QR 스캔 · 명함 열기. 다른 폰 카메라로 비춰 보세요. 화면을 누르면 닫혀요." draggable="false" />
     </div>
-    </div>
   </div>
 
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ▼ 카카오 JavaScript SDK (앱 ID 1706964) -->
+  <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js" crossorigin="anonymous" defer></script>
   <script>
     const vcard = [
       'BEGIN:VCARD',
@@ -703,7 +788,7 @@
         e.preventDefault();
         if (fetching) return;
         fetching = true;
-        fetch('card-motion.gif', { cache: 'force-cache' })
+        fetch('card-motion.gif?v=2', { cache: 'no-cache' })
           .then(function (r) {
             if (!r.ok) throw new Error('HTTP ' + r.status);
             return r.blob();
@@ -725,13 +810,104 @@
             if (cardLink.dataset.blobReady === '1') return;
             /* blob 변환이 안 되면 card-motion.gif 직접 링크로 내려받기(일반 브라우저) */
             const a = document.createElement('a');
-            a.href = 'card-motion.gif';
+            a.href = 'card-motion.gif?v=2';
             a.download = '이지순_움직이는_명함.gif';
             document.body.appendChild(a);
             a.click();
             a.remove();
             cardLink.dataset.blobReady = '1';
           });
+      });
+    })();
+
+    /* ⑦ '카카오톡으로 명함 보내기' 버튼: Kakao JS SDK(Share.sendDefault)로 카톡 피드 공유.
+       SDK가 없거나 초기화에 실패하면(광고차단·구형 브라우저 등) 주소를 복사하고 안내 토스트를 띄운다.
+       buttons에는 등록된 Web 도메인(https://leejysoon-glitch.github.io/)만 사용한다(tel: 등은 카카오 검증 오류). */
+    (function () {
+      const shareBtn = document.getElementById('kakao-share-btn');
+      if (!shareBtn) return;
+      const SHARE_URL = 'https://leejysoon-glitch.github.io/';
+      const KAKAO_JS_KEY = 'd8ddc35c0d3f5c3098bcebe9aa857563';
+      const toast = document.getElementById('toast');
+      let toastTimer = null;
+
+      function initKakao() {
+        if (window.Kakao && typeof window.Kakao.isInitialized === 'function' && !window.Kakao.isInitialized()) {
+          try { window.Kakao.init(KAKAO_JS_KEY); } catch (e) {}
+        }
+        return !!(window.Kakao && window.Kakao.Share && typeof window.Kakao.isInitialized === 'function' && window.Kakao.isInitialized());
+      }
+      document.addEventListener('DOMContentLoaded', initKakao);
+      window.addEventListener('load', initKakao);
+      initKakao();
+
+      function showToast(msg) {
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.add('is-show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.classList.remove('is-show'); }, 3400);
+      }
+
+      function legacyCopy() {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = SHARE_URL;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          ta.style.top = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, ta.value.length);
+          const ok = document.execCommand('copy');
+          ta.remove();
+          return ok;
+        } catch (e) { return false; }
+      }
+
+      function copyUrl() {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            return navigator.clipboard.writeText(SHARE_URL).then(
+              function () { return true; },
+              function () { return legacyCopy(); }
+            );
+          }
+        } catch (e) {}
+        return Promise.resolve(legacyCopy());
+      }
+
+      shareBtn.addEventListener('click', function () {
+        if (initKakao()) {
+          try {
+            Kakao.Share.sendDefault({
+              objectType: 'feed',
+              content: {
+                title: '이지순 · 한국피지컬AI드론교육협회 사무국장',
+                description: '배움·나눔·성장·자립 | 010-4952-2050\n아래 버튼을 누르시면 움직이는 명함이 열립니다!',
+                imageUrl: 'https://leejysoon-glitch.github.io/og-image.jpg',
+                link: {
+                  mobileWebUrl: SHARE_URL,
+                  webUrl: SHARE_URL
+                }
+              },
+              buttons: [
+                {
+                  title: '움직이는 명함 열기',
+                  link: {
+                    mobileWebUrl: SHARE_URL,
+                    webUrl: SHARE_URL
+                  }
+                }
+              ]
+            });
+            return;
+          } catch (e) { /* SDK 호출 실패 시 아래 복사 fallback */ }
+        }
+        copyUrl().then(function (ok) {
+          showToast(ok ? '링크가 복사되었어요! 카톡에 붙여넣어 보내 주세요' : '주소창의 주소를 복사해 카톡에 붙여넣어 보내 주세요');
+        });
       });
     })();
 
