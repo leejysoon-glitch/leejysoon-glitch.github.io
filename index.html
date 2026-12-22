@@ -649,6 +649,15 @@
     .kakao-share-btn:active { transform: scale(0.96); filter: brightness(0.97); transition-duration: 0.08s; }
     .kakao-share-btn:focus-visible { outline: 3px solid #2b7cd3; outline-offset: 3px; }
 
+    /* ?share=kakao 로 열렸을 때(피클 미니앱의 카톡 공유 버튼에서 이동) 노란 버튼을 잠깐 은은하게 강조 */
+    .kakao-share-btn.is-hint {
+      animation: kakaoPulse 1.5s ease-in-out 0s 4;
+    }
+    @keyframes kakaoPulse {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 6px 14px rgba(254, 229, 0, 0.22)); }
+      50%      { transform: scale(1.045); filter: brightness(1.06) drop-shadow(0 0 22px rgba(254, 229, 0, 0.78)); }
+    }
+
     .toast {
       position: fixed;
       left: 50%;
@@ -710,6 +719,7 @@
         transform: none;
         filter: none;
       }
+      .kakao-share-btn.is-hint { animation: none; }
     }
   </style>
 </head>
@@ -841,13 +851,34 @@
       window.addEventListener('load', initKakao);
       initKakao();
 
-      function showToast(msg) {
+      function showToast(msg, ms) {
         if (!toast) return;
         toast.textContent = msg;
         toast.classList.add('is-show');
         if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { toast.classList.remove('is-show'); }, 3400);
+        toastTimer = setTimeout(function () { toast.classList.remove('is-show'); }, ms || 3400);
       }
+
+      /* ?share=kakao 로 열리면(피클 미니앱의 카톡 공유 버튼에서 이동) 페이지 로드 후
+         "아래 노란 버튼을 눌러 카톡으로 보내세요!" 안내 토스트 + 버튼 잠깐 강조 펄스.
+         브라우저 팝업 차단을 피하기 위해 자동 sendDefault 호출 대신 클릭을 유도한다. */
+      let shareHintDone = false;
+      function showShareHint() {
+        if (shareHintDone) return;
+        let fromShare = false;
+        try {
+          fromShare = new URLSearchParams(window.location.search).get('share') === 'kakao';
+        } catch (e) {}
+        if (!fromShare) return;
+        if (!initKakao()) return;
+        shareHintDone = true;
+        shareBtn.classList.add('is-hint');
+        setTimeout(function () { shareBtn.classList.remove('is-hint'); }, 6600);
+        setTimeout(function () { showToast('아래 노란 버튼을 눌러 카톡으로 보내세요!', 6000); }, 900);
+      }
+      document.addEventListener('DOMContentLoaded', showShareHint);
+      window.addEventListener('load', showShareHint);
+      showShareHint();
 
       function legacyCopy() {
         try {
