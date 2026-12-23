@@ -743,7 +743,7 @@
           <img class="card-overlay" src="card-overlay.png?v=1" alt="한국피지컬AI드론교육협회 사무국장 이지순 · 배움 나눔 성장 자립 · 010-4952-2050 · leejysoon@naver.com" draggable="false" />
           <a class="hit hit-call" href="tel:010-4952-2050" aria-label="전화 걸기 010-4952-2050"></a>
           <a class="hit hit-save" id="vcard-link" download="이지순_연락처.vcf" href="#" aria-label="연락처 저장"></a>
-          <a class="hit hit-img" id="card-img-link" download="이지순_움직이는_명함.gif" href="#" aria-label="명함 이미지(움직이는 GIF) 저장"></a>
+          <a class="hit hit-img" id="card-img-link" href="card-motion.gif?v=4" download="이지순_움직이는_명함.gif" aria-label="명함 이미지(움직이는 GIF) 저장"></a>
           <button class="hit-qr" id="qr-open" type="button" aria-label="QR 코드 크게 보기" aria-haspopup="dialog" aria-controls="qr-modal">
             <img src="qr-card.png?v=1" alt="이지순 사무국장 디지털 명함 QR코드" draggable="false" />
           </button>
@@ -786,49 +786,9 @@
     const vcardBlob = new Blob([vcard], { type: 'text/vcard;charset=utf-8' });
     document.getElementById('vcard-link').href = URL.createObjectURL(vcardBlob);
 
-    /* ⑥ '명함 이미지' 버튼: 움직이는 GIF(card-motion.gif)를 '이지순_움직이는_명함.gif' 이름으로 저장.
-       피클 앱(공유 시트)에서도 일반 브라우저에서도 되도록 누른 순간 파일을 받아 blob 주소로 내려준다.
-       blob 변환이 실패하면 card-motion.gif 직접 링크로 내려받게 한다. */
-    (function () {
-      const cardLink = document.getElementById('card-img-link');
-      if (!cardLink) return;
-      let fetching = false;
-      cardLink.addEventListener('click', function (e) {
-        if (cardLink.dataset.blobReady === '1') return; /* 이미 blob 주소 — 기본 다운로드 동작 */
-        e.preventDefault();
-        if (fetching) return;
-        fetching = true;
-        fetch('card-motion.gif?v=4', { cache: 'no-cache' })
-          .then(function (r) {
-            if (!r.ok) throw new Error('HTTP ' + r.status);
-            return r.blob();
-          })
-          .then(function (blob) {
-            fetching = false;
-            const url = URL.createObjectURL(blob);
-            cardLink.href = url;
-            cardLink.dataset.blobReady = '1';
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = '이지순_움직이는_명함.gif';
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-          })
-          .catch(function () {
-            fetching = false;
-            if (cardLink.dataset.blobReady === '1') return;
-            /* blob 변환이 안 되면 card-motion.gif 직접 링크로 내려받기(일반 브라우저) */
-            const a = document.createElement('a');
-            a.href = 'card-motion.gif?v=4';
-            a.download = '이지순_움직이는_명함.gif';
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            cardLink.dataset.blobReady = '1';
-          });
-      });
-    })();
+    /* ⑥ '명함 이미지' 버튼: 움직이는 GIF(card-motion.gif?v=4)를 '이지순_움직이는_명함.gif' 이름으로 저장.
+       blob: URL 변환 대신 HTML의 순수 직접 링크(download 속성)로 내려받아
+       삼성 인터넷·카톡 인앱 브라우저에서도 '지원하지 않는 형식' 오류 없이 저장되게 한다. */
 
     /* ⑦ '카카오톡으로 명함 보내기' 버튼: Kakao JS SDK(Share.sendDefault)로 카톡 피드 공유.
        SDK가 없거나 초기화에 실패하면(광고차단·구형 브라우저 등) 주소를 복사하고 안내 토스트를 띄운다.
